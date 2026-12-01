@@ -15,13 +15,18 @@ Native.Bar {
   property var nativeBarVariants: null
   readonly property var peekWindows: nativeBarVariants ? nativeBarVariants.instances : []
 
+  // The native bar keeps several per-screen window Variants (mist, drag and
+  // move ghosts, the bar itself), and omarchy-dev 4.6.0.r8745 put the mist
+  // first, so "the first window-like Variants" slid an unmapped mist window
+  // instead of the bar. Match the bar by its layer namespace, the same name
+  // Hyprland's layer rules use, rather than by Variants order or shape.
   function findBarPanels() {
     for (const child of root.data) {
       if (child === peekControllers) continue
       if (!("instances" in child)) continue
       for (const instance of child.instances) {
-        if (instance && "contentItem" in instance && "screen" in instance
-            && !("ghostScreen" in instance)) {
+        if (instance && instance.WlrLayershell
+            && instance.WlrLayershell.namespace === "omarchy-bar") {
           nativeBarVariants = child
           return
         }
